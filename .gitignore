@@ -1,0 +1,4 @@
+pipeline/sf_config.sh
+__pycache__/
+*.pyc
+.tools/
