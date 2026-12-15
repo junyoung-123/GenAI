@@ -1,0 +1,136 @@
+{
+ "note": "hotel room: pipeline assets (measured sizes): mattress, two pillows, the comforter, the nightstand (its front to the foot of the bed, as in a room) and the lamp on it; bed base and headboard are plain boxes (general sizes, marked). The comforter lies turned back from the foot (a turn-down), and someone (60 kg, general) jumps on the bed, on the bare mattress and on the turned-back comforter.",
+ "furniture": [
+  {
+   "id": "bed_base",
+   "size_m": [
+    "fit:mattress+0.04",
+    "fit:mattress+0.04",
+    0.3
+   ],
+   "pos_m": [
+    0,
+    0
+   ],
+   "color": [
+    0.33,
+    0.24,
+    0.17
+   ]
+  },
+  {
+   "id": "headboard",
+   "size_m": [
+    0.06,
+    "fit:bed_base+0.10",
+    1.15
+   ],
+   "beside": "bed_base",
+   "side": "-x",
+   "gap_m": 0.0,
+   "color": [
+    0.3,
+    0.22,
+    0.16
+   ]
+  }
+ ],
+ "objects": [
+  {
+   "id": "mattress",
+   "wd": "../runs/hotel_mattress",
+   "on": "bed_base"
+  },
+  {
+   "id": "pillow_l",
+   "wd": "../runs/hotel_pillow",
+   "on": "mattress",
+   "at": [
+    -0.7,
+    -0.47
+   ],
+   "turn_deg": 90
+  },
+  {
+   "id": "pillow_r",
+   "wd": "../runs/hotel_pillow",
+   "on": "mattress",
+   "at": [
+    -0.7,
+    0.47
+   ],
+   "turn_deg": 90
+  },
+  {
+   "id": "comforter",
+   "wd": "../runs/hotel_comforter",
+   "on": "mattress",
+   "at": [
+    0.2,
+    0
+   ],
+   "above": [
+    "pillow_l",
+    "pillow_r"
+   ],
+   "turn_deg": 90
+  },
+  {
+   "id": "nightstand",
+   "wd": "../runs/hotel_nightstand",
+   "beside": "bed_base",
+   "side": "+y",
+   "gap_m": 0.08,
+   "align": "-x",
+   "face": "+x"
+  },
+  {
+   "id": "lamp",
+   "wd": "../runs/hotel_lamp",
+   "on": "nightstand",
+   "at": [
+    0,
+    0.1
+   ],
+   "drop_m": 0.002
+  }
+ ],
+ "actions": [
+  {
+   "id": "turn_back",
+   "type": "fold",
+   "sheet": "comforter",
+   "edge": "+x",
+   "frac": 0.5,
+   "start_s": 0.0,
+   "dur_s": 0.0
+  },
+  {
+   "id": "jumper",
+   "type": "jump",
+   "on": "mattress",
+   "at": [
+    [
+     0.35,
+     -0.25
+    ],
+    [
+     -0.15,
+     -0.15
+    ],
+    [
+     0.6,
+     0.15
+    ],
+    [
+     -0.15,
+     0.25
+    ]
+   ],
+   "mass_kg": 60,
+   "height_m": 0.3,
+   "hops": 6,
+   "start_s": 1.5
+  }
+ ]
+}
