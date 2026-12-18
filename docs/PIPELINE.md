@@ -10,12 +10,14 @@
   - [B. 강체 (사진 1장)](#b-강체-sf_objectsh-사진-이름-작업폴더-사진-1장-경로-협탁램프)
   - [C. 장면](#c-장면-bash-pipelinehotel_scenerun_scenesh-sceneshotel_roomjson-출력폴더---seconds-8)
   - [실행과 걸리는 시간](#실행과-걸리는-시간)
+- [2. 과자 파이프라인 — 앞뒤 사진 2장](#2-과자-파이프라인-pipelinesnack--앞뒤-사진-2장-포테이토-크리스프크라운산도mm)
 
-코드는 `pipeline/` 아래에 있다. 이 문서의 `tools/<도구>`는 `pipeline/{common,general,deform,hotel_scene}/tools/` 중 한 곳에 있다(어느 폴더인지는 [pipeline/README.md](../pipeline/README.md)).
-경로는 세 가지다.
+코드는 `pipeline/` 아래에 있다. 이 문서의 `tools/<도구>`는 `pipeline/{common,general,deform,hotel_scene,snack}/tools/` 중 한 곳에 있다(어느 폴더인지는 [pipeline/README.md](../pipeline/README.md)).
+경로는 네 가지다.
 - **범용 파이프라인**(`pipeline/general/sf_object.sh`): 휴대폰 촬영 영상(ARCore Recorder)으로 강체·관절 물체를 만든다. 사진 1장 경로도 있다.
 - **변형 파이프라인**(`pipeline/deform/sf_deform.sh`)
 - **호텔방 간소화 파이프라인**(`pipeline/hotel_scene/run_hotel.sh`): 사진 1장 + 실측 크기·무게로 위 두 스크립트를 돌린 뒤, `scene_compose.py`로 장면을 꾸민다.
+- **과자 파이프라인**(`pipeline/snack/run_snacks.sh`): 앞뒤 사진 2장 + 긴 변·두께. 사진 1장 경로를 바탕으로 한 과자용 스크립트·도구(`pipeline/snack/`)로 돌린다.
 
 ## 0. 범용 파이프라인 `sf_object.sh` — 촬영 영상 경로 (노트북, 로봇손, ZED, Jetson)
 | 단계 | 하는 일 |
@@ -170,3 +172,35 @@
 ### 실행과 걸리는 시간
 물건 5개와 장면을 차례로 돌린다: `bash pipeline/hotel_scene/run_hotel.sh <사진 폴더> <작업 폴더>`.
 변형 3개는 4.3 / 4.3 / 9–12분, 강체 2개는 각 4.5분, 장면은 1.4분 걸린다.
+
+## 2. 과자 파이프라인 `pipeline/snack` — 앞뒤 사진 2장 (포테이토 크리스프·크라운산도·M&M)
+`bash pipeline/snack/run_snacks.sh <사진 폴더> <작업 폴더>`. 사진 폴더에는 `<물체>_front.jpg`, `<물체>_back.jpg`가 있다. 스크립트는 `snack/merge_tools.sh`로 모든 도구 위에 `snack/tools/`를 덮은 `snack/.tools/`에서 돈다.
+
+### 입력 (환경 변수)
+- `SF_BACK_PHOTO`: 뒤집어 찍은 사진.
+- `SF_LONG_MM`: 긴 변(mm). 포테이토 85 mm(짐작), 산도 79 mm·M&M 84 mm(같은 사진에서 포테이토와 비교).
+- `SF_VIEW_DEPTH_MM`: 카메라 방향 두께(mm). 없으면 `vlm_view_depth.py`가 VLM에게 긴 변과 사진을 주고 묻는다.
+- `SF_MASS_KG`: 포장 표기(포테이토 15 g, 산도 20 g). 없으면 VLM(M&M 14 g).
+
+### A. 강체 `snack/sf_object.sh <앞면 사진> <이름> <작업폴더>`
+- **1**: 앞면 → `photoviews/000000.png`, 뒷면 → `photoviews/back.png`(EXIF 회전 반영), 서버에 올림.
+- **3**: SAM3 마스크. 이름(상품명)을 모르면 `sam_name_vlm.py`가 VLM에게 보이는 모양의 일반 명사를 받아 다시 묻는다. 뒷면도 같다.
+  - `mask_close.py`: 닫기(마스크 크기의 8 %)와 구멍 채우기로 더해지는 곳 중, 마스크 바깥 띠의 배경색(Lab 중앙값)과 25 넘게 다른 곳만 메운다. M&M 앞면에서 SAM3가 뺀 초콜릿 조각(마스크의 1 %)이 돌아왔다.
+- **7**: Hunyuan3D 형상을 시드 0부터 만들고 `shape_holes.py`로 관통 구멍을 잰다. 0.5 %를 넘으면 다음 시드로, 최대 4개 중 가장 적은 것을 쓴다. 그다음 Hunyuan3D-Paint와 Depth Anything 3.
+- **9**: `soft_shape.py`
+  - 앞면 카메라: 윤곽 IoU + 안쪽 모서리 거리. 격자는 위에서 85°까지, 다듬기는 89°까지.
+  - 뒷면 카메라: 앞면 카메라를 책장 넘기듯 뒤집은 것(`diag(-1,1,-1)·R`)에 화면 회전·원근만 맞춘다.
+  - 크기: 긴 변을 맞추고, 카메라 방향 축이 가장 얇은 축이면 `SF_VIEW_DEPTH_MM`을 쓴다. AI가 휘게 만든 봉지는 위아래 광선으로 중간면을 재서 빼고(평평하게), 몸통 두께(98 %)를 그 값에 맞춘다.
+  - 텍스처: 앞뒤 사진 중 더 정면으로 본 쪽. 어느 사진도 잘 보지 못한 면(가중치 < 0.5)은 사진의 주된 색(k-means 최대 군집) 한 가지다. 산도 옆면이 22 %였다.
+- **11**: TRELLIS 가우시안(앞면 사진만) → `gs_to_scene.py`(공분산 Σ' = MᵀΣM을 정확히 변환) → 표면 밖 정리 → `gs_color_from_mesh.py`(가장 가까운 표면점의 텍스처 색, SH 나머지는 0).
+- **16, 14**: VLM 무게와 Isaac 강체, 360° 렌더(사진 1장 강체와 같다).
+- **17**: `final/`에 메쉬 glb, `*_gaussians.ply`·`*.usdz`, 가우시안 360° 영상(`gs_render_views.py --orbit`).
+
+### B. 봉지 누르기 `snack/sf_deform.sh <앞면 사진> <이름> <작업폴더>`
+- `deform_prior.py`: 종류가 밀봉 봉지면 VLM에게 안에 든 것, 단단한지, 얼마나 찼는지(1–5)를 묻는다. 공기층 비율은 채움 5→1에 5 / 15 / 30 / 45 / 60 %다. 꽉 차고(5) 단단하면 `deformable=false`라 강체로 둔다(산도, M&M).
+- `soft_demo.py` press: 물체가 손바닥 2개보다 작으면 18 mm 손가락으로 누른다. 내용물이 단단하면 깊이를 공기층 × 높이까지로 막는다. 누르기 목표는 내려앉은 뒤의 노드 위치에서 잡고, 접촉 거리는 짧은 변의 10 %(2–20 mm)다.
+- 포테이토 크리스프: "크래커, 단단함, 4/5" → 공기 15 %, 2 mm 눌리고 1 mm 남는다.
+
+### 실행과 걸리는 시간
+강체 하나가 3–6분(시드를 더 만들면 길어진다), 봉지 누르기가 5분이다. 과자 3개와 누르기를 모두 돌리면 20분쯤 걸린다.
+
