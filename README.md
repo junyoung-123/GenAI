@@ -36,6 +36,18 @@
 | [<img src="docs/media/pamphlet.gif" width="260">](results/pamphlet/pamphlet_sim_and_mesh.mp4) | [<img src="docs/media/notebook.gif" width="260">](results/notebook/notebook_sim_and_mesh.mp4) | [<img src="docs/media/jacket.gif" width="260">](results/jacket/padded_jacket_sim_and_mesh.mp4) |
 | 막대에 걸침 ([흔들기](results/pamphlet/pamphlet_shake_sim_and_mesh.mp4)) | 속지를 한 장씩 넘김 | 들어 흔든 뒤 놓음 |
 
+### 과자 — 앞뒤 사진 2장 (휴대폰, `pipeline/snack`)
+
+| 포테이토 크리스프 | 크라운산도 | M&M |
+| :---: | :---: | :---: |
+| [<img src="docs/media/snack_potato_crisp.gif" width="260">](results/snack_potato_crisp/potato_crisp_render_360.mp4) | [<img src="docs/media/snack_crown_sando.gif" width="260">](results/snack_crown_sando/crown_sando_render_360.mp4) | [<img src="docs/media/snack_mms.gif" width="260">](results/snack_mms/mms_render_360.mp4) |
+| 360° 렌더 · 85 × 66 × 10 mm · 15 g | 360° 렌더 · 79 × 66 × 20 mm · 20 g | 360° 렌더 · 84 × 59 × 6 mm · 14 g(VLM) |
+| **포테이토 크리스프 누르기** | | |
+| [<img src="docs/media/snack_potato_press.gif" width="260">](results/snack_potato_crisp/potato_crisp_press_sim_and_mesh.mp4) | | |
+| 손가락이 공기층(2 mm)까지만 들어감 | | |
+
+봉지 속 내용물은 VLM이 포장을 보고 판단한다. 포테이토 크리스프는 "크래커, 단단함, 4/5 채움"이라 공기층만큼만 눌린다. 크라운산도와 M&M은 "꽉 찬 단단한 내용물"이라 강체로 둔다. 가우시안(3DGS)은 결과 폴더의 `*_gaussians.ply`다.
+
 ### 범용(강체·관절) — 촬영 영상
 
 | 노트북 | 로봇손 |
@@ -55,6 +67,7 @@
 | 매트리스 · 베개 · 솜이불 | [`hotel_mattress`](results/hotel_mattress) · [`hotel_pillow`](results/hotel_pillow) · [`hotel_comforter`](results/hotel_comforter) | `*_sim_and_mesh.mp4`(위 Isaac, 아래 메쉬), `*_cloth_demo.mp4`(Isaac만), `*_mesh_deform.mp4`(메쉬만) |
 | 협탁 · 램프 | [`hotel_nightstand`](results/hotel_nightstand) · [`hotel_lamp`](results/hotel_lamp) | `*_mesh_final.glb`, `*_render_360.mp4`, `*_sim_and_mesh.mp4`, `*_mesh_turntable.gif`, `*_mesh_8views.jpg` |
 | 팸플릿 · 수첩 · 패딩 | [`pamphlet`](results/pamphlet) · [`notebook`](results/notebook) · [`jacket`](results/jacket) | `*_sim_and_mesh.mp4`, `*_cloth_demo.mp4`, `*_mesh_deform.mp4` |
+| 과자 3개 | [`snack_potato_crisp`](results/snack_potato_crisp) · [`snack_crown_sando`](results/snack_crown_sando) · [`snack_mms`](results/snack_mms) | `*_mesh_final.glb`, `*_gaussians.ply`(3DGS), `*_render_360.mp4`, `*_gaussians_360.mp4`, `*_sim_and_mesh.mp4`, `*_mesh_turntable.gif`, `*_mesh_8views.jpg`, `potato_crisp_press_sim_and_mesh.mp4`(누르기) |
 | 노트북 · 로봇손 · ZED · Jetson | [`laptop`](results/laptop) · [`robot_hand`](results/robot_hand) · [`zed_tripod`](results/zed_tripod) · [`jetson`](results/jetson) | `*_demo_final.mp4`, `*_render_360.mp4`, `*_mesh_final.glb`, `*_mesh_turntable.gif`, `*_mesh_8views.jpg` |
 
 </details>
@@ -71,6 +84,19 @@
 | 솜이불 | global.llbean.com, Box-Stitch Goose Down Comforter, Queen (펴 놓은 상품 사진) | 2235 × 2489 mm | 2.18 kg |
 | 협탁 | macys.com, Amherst Nightstand | 610 × 406 × 660 mm | 14.2 kg |
 | 램프 | macys.com 이불 사진 속 아크 램프 | 높이 622 mm (같은 모양 상품 lampsplus.com) | 4.2 kg (같은 모양 상품) |
+
+</details>
+
+<details>
+<summary><b>과자 입력</b> (사진과 크기)</summary>
+
+입력은 책상 위 과자를 휴대폰으로 앞뒤 한 번씩 찍은 사진이다. 이 저장소에는 넣지 않았다.
+
+| 물체 | 긴 변 | 두께 | 무게 |
+| --- | --- | --- | --- |
+| 포테이토 크리스프 (Win2, BBQ) | 85 mm (짐작) | 10 mm (사진·웹 단서로 추정) | 15 g (포장 표기) |
+| 크라운산도 딸기 낱개 | 79 mm (같은 사진에서 포테이토와 비교) | 20 mm (쿠키 지름 약 51 mm라 2개가 겹침) | 20 g (포장 표기) |
+| M&M 밀크 초콜릿 14.5 g | 84 mm (같은 사진에서 포테이토와 비교) | 6 mm (AI 형상의 몸통) | VLM 추정 14 g |
 
 </details>
 
@@ -92,6 +118,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | **범용**(강체·관절) | `pipeline/general/sf_object.sh` | 촬영 영상, 또는 사진 1장 | 노트북, 로봇손, ZED 카메라 + 삼각대, Jetson Orin Nano, 협탁, 램프 |
 | **변형** | `pipeline/deform/sf_deform.sh` | 사진 1장 | 팸플릿, 수첩, 패딩, 매트리스, 베개, 솜이불 |
+| **과자** | `pipeline/snack/run_snacks.sh` | 물건마다 앞뒤 사진 2장 + 긴 변·두께 | 포테이토 크리스프, 크라운산도, M&M ([차이점](pipeline/snack/README.md)) |
 | **호텔방 간소화** | `pipeline/hotel_scene/run_hotel.sh` | 물건마다 사진 1장 + 실측 크기·무게 | 위 두 스크립트로 물건 5개 → 호텔방 장면 |
 
 ## 폴더 구성
@@ -101,6 +128,7 @@ pipeline/
 ├── general/       범용(강체·관절): sf_object.sh, sf_demo.sh, tools/
 ├── deform/        변형: sf_deform.sh, tools/
 ├── hotel_scene/   호텔방 간소화: run_hotel.sh, run_scene.sh, tools/scene_compose.py
+├── snack/         과자(앞뒤 사진 2장): run_snacks.sh, sf_object.sh, sf_deform.sh, tools/
 ├── common/        여러 파이프라인이 같이 쓰는 도구: tools/, merge_tools.sh
 └── sf_config.example.sh
 scenes/            장면 배치 파일 (hotel_room.json)
@@ -126,6 +154,9 @@ SF_SIZE_MM=610,406,660 SF_MASS_KG=14.2 bash pipeline/general/sf_object.sh nights
 
 # 변형 물체
 SF_SIZE_MM=1524,2019,318 SF_MASS_KG=40.2 bash pipeline/deform/sf_deform.sh mattress.jpg "mattress" <work dir>
+
+# 과자: 앞뒤 사진 (사진 폴더에 <물체>_front.jpg, <물체>_back.jpg)
+bash pipeline/snack/run_snacks.sh <photo dir> <work dir>
 
 # 호텔방: 물건 5개 + 장면 (사진 폴더에 hotel_*.jpg)
 bash pipeline/hotel_scene/run_hotel.sh <photo dir> <work dir>
